@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FP&A Intelligence Glossary</title>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080c14;
+      --s1:       #0e1420;
+      --s2:       #131c2e;
+      --s3:       #1a2540;
+      --border:   rgba(255,255,255,.07);
+      --border-h: rgba(255,255,255,.13);
+      --text:     #e8edf5;
+      --muted:    #556070;
+      --muted2:   #8898aa;
+      --accent:   #4f8ef7;
+
+      --c1: #4f8ef7;
+      --c2: #a78bfa;
+      --c3: #f87171;
+      --c4: #34d399;
+      --c5: #fbbf24;
+
+      --r: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain noise — extremamente sutil, estilo SaaS premium */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .028;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+    }
+
+    /* ────────────────────────────────────────
+       HEADER
+    ──────────────────────────────────────── */
+    header {
+      padding: 56px 24px 44px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% -5%, rgba(79,142,247,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(167,139,250,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(79,142,247,.1);
+      border: 1px solid rgba(79,142,247,.25);
+      color: var(--c1);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 22px;
+    }
+    .eyebrow-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--c1);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .5; transform: scale(.7); }
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5.5vw, 46px);
+      font-weight: 800;
+      letter-spacing: -.025em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff 20%, rgba(255,255,255,.55) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    header p {
+      color: var(--muted2);
+      font-size: 15px;
+      max-width: 480px;
+      margin: 0 auto 32px;
+      line-height: 1.65;
+    }
+
+    /* Stats */
+    .stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stat {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted2);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color .2s, color .2s;
+    }
+    .stat:hover { border-color: var(--border-h); color: var(--text); }
+    .stat-val { color: var(--text); }
+
+    /* ────────────────────────────────────────
+       CONTROLS
+    ──────────────────────────────────────── */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(8,12,20,.88);
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .controls-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13.5px;
+      padding: 9px 12px 9px 38px;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    #search::placeholder { color: var(--muted); }
+    #search:focus {
+      border-color: rgba(79,142,247,.45);
+      background: var(--s3);
+      box-shadow: 0 0 0 3px rgba(79,142,247,.08);
+    }
+
+    .filters { display: flex; gap: 5px; flex-wrap: wrap; }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted2);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      transition: all .18s;
+      white-space: nowrap;
+      letter-spacing: .01em;
+    }
+    .filter-btn:hover { border-color: var(--border-h); color: var(--text); background: var(--s2); }
+    .filter-btn.active { color: #fff; border-color: transparent; }
+    .filter-btn[data-cat="all"].active    { background: linear-gradient(135deg,#4f8ef7,#2563eb); box-shadow: 0 2px 14px rgba(79,142,247,.28); }
+    .filter-btn[data-cat="fpa"].active    { background: linear-gradient(135deg,#4f8ef7,#2563eb); box-shadow: 0 2px 14px rgba(79,142,247,.28); }
+    .filter-btn[data-cat="card"].active   { background: linear-gradient(135deg,#a78bfa,#7c3aed); box-shadow: 0 2px 14px rgba(167,139,250,.28); }
+    .filter-btn[data-cat="credit"].active { background: linear-gradient(135deg,#f87171,#dc2626); box-shadow: 0 2px 14px rgba(248,113,113,.28); }
+    .filter-btn[data-cat="growth"].active { background: linear-gradient(135deg,#34d399,#059669); box-shadow: 0 2px 14px rgba(52,211,153,.28); }
+    .filter-btn[data-cat="report"].active { background: linear-gradient(135deg,#fbbf24,#d97706); box-shadow: 0 2px 14px rgba(251,191,36,.28); }
+
+    /* ────────────────────────────────────────
+       MAIN
+    ──────────────────────────────────────── */
+    .main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+    .results-info {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .results-info strong { color: var(--muted2); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(318px, 1fr));
+      gap: 14px;
+    }
+
+    /* ────────────────────────────────────────
+       CARD
+    ──────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      animation: fadeUp .5s cubic-bezier(.22,1,.36,1) both;
+      will-change: transform;
+      transition:
+        transform .26s cubic-bezier(.22,1,.36,1),
+        box-shadow .26s cubic-bezier(.22,1,.36,1),
+        border-color .26s ease;
+    }
+
+    /* Light ray no topo — estilo Vercel/Linear */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 15%; right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent,
+        color-mix(in srgb, var(--card-color, var(--accent)) 60%, transparent),
+        transparent);
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .card:hover::before { opacity: 1; }
+
+    /* Glow halo + borda interna */
+    .card::after {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: var(--r);
+      opacity: 0;
+      transition: opacity .3s ease;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-color, var(--accent)) 40%, transparent);
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: color-mix(in srgb, var(--card-color, var(--accent)) 22%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--card-color, var(--accent)) 18%, transparent),
+        0 12px 40px rgba(0,0,0,.6),
+        0 4px 16px rgba(0,0,0,.4),
+        0 0 60px color-mix(in srgb, var(--card-color, var(--accent)) 7%, transparent);
+    }
+    .card:hover::after { opacity: 1; }
+    .card.open {
+      border-color: color-mix(in srgb, var(--card-color, var(--accent)) 30%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--card-color, var(--accent)) 15%, transparent),
+        0 8px 32px rgba(0,0,0,.5);
+    }
+
+    /* Color stripe */
+    .card-stripe {
+      height: 2px;
+      background: linear-gradient(90deg, var(--card-color, var(--accent)), transparent);
+    }
+
+    /* Card header */
+    .card-head {
+      padding: 20px 20px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    /* Icon badge */
+    .card-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--card-color, var(--accent)) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--card-color, var(--accent)) 22%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      position: relative;
+      top: 2px;
+    }
+
+    .card-meta { flex: 1; min-width: 0; }
+
+    /* KPI-style acronym */
+    .card-acronym {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      line-height: 1;
+      color: var(--card-color, var(--accent));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: text-shadow .3s ease;
+    }
+    .card:hover .card-acronym {
+      text-shadow: 0 0 24px color-mix(in srgb, var(--card-color, var(--accent)) 45%, transparent);
+    }
+    .kpi-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--card-color, var(--accent));
+      opacity: .6;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+      font-weight: 400;
+    }
+
+    /* Summary */
+    .card-summary {
+      font-size: 13px;
+      color: var(--muted2);
+      padding: 12px 20px 0;
+      line-height: 1.6;
+    }
+
+    /* Expand hint */
+    .expand-hint {
+      padding: 14px 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .expand-hint svg {
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+      color: var(--card-color, var(--accent));
+      opacity: .7;
+    }
+    .card.open .expand-hint svg { transform: rotate(180deg); }
+    .expand-hint-text { color: color-mix(in srgb, var(--card-color, var(--accent)) 70%, var(--muted)); }
+
+    /* ── Expanded body ── */
+    .card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .5s cubic-bezier(.22,1,.36,1);
+    }
+    .card.open .card-body { max-height: 700px; }
+
+    /* Fade + slide suave do conteúdo interno ao expandir */
+    @keyframes bodyReveal {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-body-inner {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity .3s ease .12s, transform .3s cubic-bezier(.22,1,.36,1) .12s;
+    }
+    .card.open .card-body-inner {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Detail rows */
+    .d-block { display: flex; flex-direction: column; gap: 5px; }
+
+    .d-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .d-text {
+      font-size: 13px;
+      color: var(--muted2);
+      line-height: 1.65;
+    }
+
+    .formula-box {
+      background: color-mix(in srgb, var(--card-color, var(--accent)) 7%, var(--s2));
+      border: 1px solid color-mix(in srgb, var(--card-color, var(--accent)) 20%, transparent);
+      border-left: 3px solid var(--card-color, var(--accent));
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      color: var(--card-color, var(--accent));
+      letter-spacing: .01em;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25),
+                  inset 0 1px 0 rgba(255,255,255,.03);
+    }
+
+    .example-box {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--muted2);
+      line-height: 1.6;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2),
+                  inset 0 1px 0 rgba(255,255,255,.02);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      background: var(--s3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 3px 9px;
+    }
+
+    /* Divider */
+    .d-divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 72px 24px;
+      color: var(--muted);
+    }
+    .empty-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+      opacity: .4;
+    }
+    .empty p { font-size: 14px; line-height: 1.6; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .footer-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted2);
+      letter-spacing: .01em;
+    }
+    .footer-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: .03em;
+    }
+    .footer-dot {
+      display: inline-block;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--muted);
+      vertical-align: middle;
+      margin: 0 6px;
+      opacity: .5;
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 640px) {
+      header { padding: 40px 16px 32px; }
+      header h1 { font-size: 26px; }
+      header p { font-size: 14px; }
+      .main { padding: 20px 14px 56px; }
+      .controls { padding: 10px 14px; }
+      .controls-inner { gap: 8px; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .card-head { padding: 16px 16px 0; }
+      .card-summary { padding: 10px 16px 0; }
+      .expand-hint { padding: 12px 16px 16px; }
+      .card-body-inner { padding: 16px; gap: 13px; }
+      .card-acronym { font-size: 20px; }
+      .filters { gap: 4px; }
+      .filter-btn { padding: 6px 11px; font-size: 11.5px; }
+      .stat { padding: 6px 12px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="eyebrow">
+    <span class="eyebrow-dot"></span>
+    Projeto Interativo · FP&amp;A + Banking
+  </div>
+  <h1>FP&amp;A Intelligence Glossary</h1>
+  <p>Glossário visual de siglas financeiras para FP&amp;A, Banking e Fintech. Estude, explore e compartilhe.</p>
+  <div class="stats">
+    <div class="stat"><span class="stat-val">18</span> siglas</div>
+    <div class="stat"><span class="stat-val">5</span> categorias</div>
+    <div class="stat">FP&amp;A · Banking · Fintech</div>
+    <div class="stat">Dark mode · Responsivo</div>
+  </div>
+</header>
+
+<!-- ══════════════ CONTROLS ══════════════ -->
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="search" type="text" placeholder="Buscar sigla ou termo…" autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-cat="all">Todos</button>
+      <button class="filter-btn" data-cat="fpa">FP&amp;A</button>
+      <button class="filter-btn" data-cat="card">Cartão</button>
+      <button class="filter-btn" data-cat="credit">Crédito</button>
+      <button class="filter-btn" data-cat="growth">Crescimento</button>
+      <button class="filter-btn" data-cat="report">Reporting</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+  <div class="results-info" id="resultsInfo"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-name">Lucas Ramalho</div>
+  <div class="footer-sub">
+    FP&amp;A · Controladoria · Analytics
+    <span class="footer-dot"></span>
+    Interactive Finance Study Dashboard
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA — textos revisados e compactados
+══════════════════════════════════════════ */
+const CARDS = [
+
+  /* ── FP&A Geral ── */
+  {
+    cat:'fpa', color:'var(--c1)', icon:'📈',
+    acronym:'EBITDA',
+    name:'Earnings Before Interest, Taxes, Depreciation & Amortization',
+    summary:'Geração de caixa operacional antes de juros, impostos e depreciação.',
+    explanation:'Mede o resultado operacional "puro" de uma empresa, removendo efeitos contábeis e financeiros. É a principal métrica para comparar rentabilidade entre empresas e setores.',
+    analogy:'É o seu salário bruto: o que você gera antes de pagar impostos, planos e dívidas.',
+    example:'Receita R$10M − Custos R$4M − Despesas R$2M = EBITDA R$4M → Margem 40%',
+    formula:'EBITDA = Lucro Líquido + Juros + IR/CSLL + Depreciação + Amortização',
+    tags:['margem','valuation','operacional','caixa']
+  },
+  {
+    cat:'fpa', color:'var(--c1)', icon:'🎯',
+    acronym:'OKR',
+    name:'Objectives and Key Results',
+    summary:'Framework de metas com objetivos qualitativos e resultados mensuráveis.',
+    explanation:'O Objetivo define a direção estratégica; os Key Results são marcos quantitativos que confirmam o progresso. Amplamente usado para alinhar squads financeiros com a estratégia.',
+    analogy:'Objetivo = destino da viagem. Key Results = marcos no GPS confirmando o caminho.',
+    example:'Obj: Liderar cartões premium. KR1: Churn < 1,5%/mês. KR2: NPS ≥ 75.',
+    formula:null,
+    tags:['estratégia','metas','gestão','alinhamento']
+  },
+  {
+    cat:'fpa', color:'var(--c1)', icon:'💰',
+    acronym:'ROI',
+    name:'Return on Investment',
+    summary:'Retorno percentual sobre o capital investido em uma iniciativa.',
+    explanation:'Métrica central em FP&A para priorizar projetos e avaliar campanhas. Quanto maior o ROI, mais eficiente o uso do capital.',
+    analogy:'Investiu R$100 e voltou R$130? Seu ROI é 30%.',
+    example:'Campanha: investimento R$50k, receita R$180k → ROI = (180k−50k)/50k = 260%',
+    formula:'ROI = (Ganho − Investimento) / Investimento × 100',
+    tags:['retorno','investimento','eficiência','capex']
+  },
+  {
+    cat:'fpa', color:'var(--c1)', icon:'🔄',
+    acronym:'FP&A',
+    name:'Financial Planning & Analysis',
+    summary:'Área de planejamento, orçamento e análise financeira estratégica.',
+    explanation:'Centro de inteligência financeira da empresa: elabora budgets, forecasts, análises de variação e suporta decisões executivas com dados e cenários.',
+    analogy:'O copiloto financeiro: não pilota o avião, mas mantém o plano de voo e alerta sobre turbulências.',
+    example:'FP&A identifica receita 12% abaixo do budget no Q2 e apresenta 3 cenários de correção ao CFO.',
+    formula:null,
+    tags:['planejamento','orçamento','forecast','análise']
+  },
+
+  /* ── Cartão & Pagamentos ── */
+  {
+    cat:'card', color:'var(--c2)', icon:'💳',
+    acronym:'MDR',
+    name:'Merchant Discount Rate',
+    summary:'Taxa cobrada do lojista por cada transação processada no cartão.',
+    explanation:'Percentual descontado do valor de cada venda, dividido entre adquirente, emissor (interchange) e bandeira. Principal fonte de receita de adquirentes e fintechs de pagamento.',
+    analogy:'De cada R$100 vendidos, o lojista recebe R$97 — os R$3 são o "aluguel" da infraestrutura.',
+    example:'Venda R$1.000 com MDR 2,5% → lojista recebe R$975; adquirente fica com R$25.',
+    formula:'Receita MDR = Volume Transacionado × Taxa MDR (%)',
+    tags:['adquirente','interchange','bandeira','receita']
+  },
+  {
+    cat:'card', color:'var(--c2)', icon:'⚡',
+    acronym:'TPV',
+    name:'Total Payment Volume',
+    summary:'Volume total de pagamentos processados em um período.',
+    explanation:'KPI central em fintechs: mede a escala operacional. Crescimento de TPV é proxy direto de market share e potencial de receita por MDR.',
+    analogy:'O "faturamento" da maquininha — não o que a empresa ganha, mas o volume que ela movimenta.',
+    example:'Fintech processa R$2,4B no Q1. MDR médio 1,8% → Receita ≈ R$43M.',
+    formula:'Receita ≈ TPV × MDR médio',
+    tags:['volume','adquirente','fintech','pagamentos']
+  },
+  {
+    cat:'card', color:'var(--c2)', icon:'🔁',
+    acronym:'Chargeback',
+    name:'Chargeback',
+    summary:'Estorno forçado de transação contestada pelo portador do cartão.',
+    explanation:'O cliente contesta a cobrança no emissor; o valor é revertido e debitado do lojista. Taxa acima de 1% gera multas das bandeiras e risco de cancelamento de credenciamento.',
+    analogy:'Devolver um produto ao fornecedor sem pedir permissão — o dinheiro vai direto ao comprador.',
+    example:'R$500k/mês em vendas online com 1% de chargeback = R$5k de perdas + taxas administrativas.',
+    formula:'Taxa Chargeback = Qtd. Chargebacks / Qtd. Transações × 100',
+    tags:['fraude','risco','contestação','emissor']
+  },
+  {
+    cat:'card', color:'var(--c2)', icon:'🏦',
+    acronym:'Interchange',
+    name:'Interchange Fee',
+    summary:'Taxa paga pelo adquirente ao banco emissor por cada transação aprovada.',
+    explanation:'Componente do MDR que remunera o banco emissor pelo risco e custo de crédito. Definida pelas bandeiras. Para bancos emissores, é a principal receita de cartões.',
+    analogy:'O adquirente paga um pedágio ao banco emissor por usar a "estrada" do cartão de crédito.',
+    example:'MDR 2,5%: ~1,7% ao emissor (interchange) · ~0,5% à bandeira · ~0,3% ao adquirente.',
+    formula:'Receita Interchange = TPV × Taxa Interchange (%)',
+    tags:['emissor','bandeira','receita','MDR']
+  },
+
+  /* ── Crédito & Risco ── */
+  {
+    cat:'credit', color:'var(--c3)', icon:'⚠️',
+    acronym:'NPL',
+    name:'Non-Performing Loan',
+    summary:'Carteira em atraso acima de 90 dias — principal métrica de risco de crédito.',
+    explanation:'Percentual da carteira que não está pagando conforme acordado. Quanto maior o NPL, maior a necessidade de provisão e menor a qualidade dos ativos.',
+    analogy:'Maçãs podres na caixa: quanto mais, maior o risco de contaminar o restante.',
+    example:'Carteira R$100M com R$4M inadimplentes (+90d) → NPL = 4%. Acima de 5% é sinal de alerta.',
+    formula:'NPL Ratio = Créditos Inadimplentes (+90d) / Carteira Total × 100',
+    tags:['inadimplência','provisão','risco','banco']
+  },
+  {
+    cat:'credit', color:'var(--c3)', icon:'🛡️',
+    acronym:'PDD',
+    name:'Provisão para Devedores Duvidosos',
+    summary:'Reserva contábil para cobrir perdas esperadas com inadimplência.',
+    explanation:'Valor reconhecido no resultado como despesa financeira para antecipar perdas prováveis. Regulado pelo Bacen (Res. 2682). Afeta diretamente o lucro líquido dos bancos.',
+    analogy:'Guardar dinheiro numa gaveta antecipando que nem todo cliente vai pagar.',
+    example:'Fintech com carteira R$500M e 2% de perda histórica → PDD ≈ R$10M/ano.',
+    formula:'PDD = Carteira Total × % Perda Esperada (por nível de risco)',
+    tags:['provisão','inadimplência','contábil','Bacen']
+  },
+  {
+    cat:'credit', color:'var(--c3)', icon:'📉',
+    acronym:'LGD',
+    name:'Loss Given Default',
+    summary:'Percentual de perda efetiva quando um crédito entra em default.',
+    explanation:'Componente de Basileia II/III para cálculo de capital regulatório. Junto com PD e EAD, compõe a equação de Perda Esperada. Varia muito por tipo de garantia.',
+    analogy:'Devem R$100, não pagam, você recupera R$40 via garantia → LGD = 60%.',
+    example:'Hipoteca com garantia real: LGD ≈ 25%. Cartão de crédito sem garantia: LGD ≈ 85%.',
+    formula:'Perda Esperada = PD × LGD × EAD',
+    tags:['Basileia','risco','capital','perda esperada']
+  },
+  {
+    cat:'credit', color:'var(--c3)', icon:'🔍',
+    acronym:'Vintage',
+    name:'Vintage Analysis',
+    summary:'Análise de safras de crédito para monitorar inadimplência por coorte.',
+    explanation:'Agrupa contratos pelo mês de originação e acompanha a evolução do NPL de cada safra. Permite identificar se critérios de concessão estão melhorando ou piorando.',
+    analogy:'Como comparar turmas de alunos: se a turma de 2023 está pior que a de 2022, algo mudou.',
+    example:'Safra Mai/24 aos 6 meses: NPL 3,2%. Safra Jun/24 aos 6 meses: NPL 5,1% → deterioração na originação.',
+    formula:null,
+    tags:['safra','coorte','originação','crédito']
+  },
+
+  /* ── Crescimento & Clientes ── */
+  {
+    cat:'growth', color:'var(--c4)', icon:'🌱',
+    acronym:'LTV',
+    name:'Lifetime Value',
+    summary:'Receita total esperada de um cliente ao longo de seu ciclo de vida.',
+    explanation:'Define quanto vale adquirir um novo cliente e orienta limites para CAC e investimento em retenção. Quanto maior o LTV, mais saudável o modelo de negócio.',
+    analogy:'Não é uma compra — é o valor de uma vida inteira de compras do mesmo cliente.',
+    example:'ARPU R$50/mês × margem 60% × 24 meses = LTV R$720. CAC ideal < R$240 (ratio LTV/CAC > 3x).',
+    formula:'LTV = ARPU × Margem Bruta (%) × (1 / Churn Rate)',
+    tags:['retenção','SaaS','recorrência','CAC']
+  },
+  {
+    cat:'growth', color:'var(--c4)', icon:'🎯',
+    acronym:'CAC',
+    name:'Customer Acquisition Cost',
+    summary:'Custo médio para adquirir um novo cliente.',
+    explanation:'Soma dos custos de marketing e vendas dividida pelo número de novos clientes. Junto com LTV define a viabilidade econômica do modelo de negócio.',
+    analogy:'O quanto você gasta para convencer alguém a entrar no seu restaurante pela primeira vez.',
+    example:'Marketing R$200k + Vendas R$100k = R$300k total ÷ 1.000 novos clientes → CAC = R$300.',
+    formula:'CAC = (Custos de Marketing + Vendas) / Novos Clientes',
+    tags:['aquisição','marketing','eficiência','LTV']
+  },
+  {
+    cat:'growth', color:'var(--c4)', icon:'💔',
+    acronym:'Churn',
+    name:'Churn Rate',
+    summary:'Taxa de cancelamento ou perda de clientes em um período.',
+    explanation:'Percentual de clientes que deixaram de usar o produto. É o "buraco no balde" — crescer em aquisição não resolve se o churn for alto.',
+    analogy:'Balde com buraco: quanto maior o buraco, mais difícil manter o nível de água.',
+    example:'Base 10k clientes, 300 cancelaram → Churn = 3%. Aquisição precisa superar 300/mês só para manter a base.',
+    formula:'Churn = Clientes Cancelados / Clientes no Início do Período × 100',
+    tags:['retenção','cancelamento','SaaS','recorrência']
+  },
+  {
+    cat:'growth', color:'var(--c4)', icon:'😊',
+    acronym:'NPS',
+    name:'Net Promoter Score',
+    summary:'Índice de lealdade que mede quantos clientes recomendariam seu produto.',
+    explanation:'Pergunta "de 0 a 10, quanto você recomendaria?". Promotores (9-10) menos Detratores (0-6). Correlaciona-se diretamente com crescimento orgânico e baixo churn.',
+    analogy:'Saber se seus clientes fazem propaganda gratuita ou afastam novos clientes.',
+    example:'60 promotores, 20 detratores em 100 respostas → NPS = 40. Acima de 50 é referência de excelência.',
+    formula:'NPS = % Promotores − % Detratores',
+    tags:['satisfação','lealdade','CX','recomendação']
+  },
+
+  /* ── Reporting ── */
+  {
+    cat:'report', color:'var(--c5)', icon:'📋',
+    acronym:'MIS',
+    name:'Management Information System',
+    summary:'Sistema de relatórios gerenciais para suporte à tomada de decisão.',
+    explanation:'Conjunto de relatórios e dashboards produzidos pelo FP&A para a alta gestão: P&L gerencial, variação vs. budget, KPIs financeiros e operacionais por produto.',
+    analogy:'O painel de controle do avião: o CEO não voa pela janela, voa pelos instrumentos.',
+    example:'Pacote MIS mensal: P&L por produto · variação Budget vs. Real · flash de receita · forecast atualizado.',
+    formula:null,
+    tags:['relatório','dashboard','gestão','P&L']
+  },
+  {
+    cat:'report', color:'var(--c5)', icon:'📅',
+    acronym:'Budget',
+    name:'Budget / Orçamento Anual',
+    summary:'Plano financeiro aprovado para o exercício — base de todas as análises de variação.',
+    explanation:'Formaliza as metas financeiras do ano: receitas, despesas, investimentos e resultado esperado. Ponto de referência para análises Actual vs. Budget ao longo do ano.',
+    analogy:'A receita de bolo antes de cozinhar — define ingredientes e quantidades esperadas.',
+    example:'Budget 2025: Receita R$120M · EBITDA R$35M (29%). Mar real R$9M vs. R$10M orçado → variação −10%.',
+    formula:'Variação = (Realizado − Budget) / |Budget| × 100',
+    tags:['orçamento','planejamento','variação','FP&A']
+  },
+  {
+    cat:'report', color:'var(--c5)', icon:'🔮',
+    acronym:'Forecast',
+    name:'Forecast / Projeção Revisada',
+    summary:'Revisão contínua do resultado esperado com base no desempenho real acumulado.',
+    explanation:'Atualiza o Budget com dados reais dos meses fechados mais projeção dos meses restantes. Reflete a melhor estimativa atual do ano. Pode ser mensal ou trimestral.',
+    analogy:'Se Budget é o mapa, Forecast é o GPS recalculando a rota conforme o trânsito.',
+    example:'Jan-Mar real R$28M + Abr-Dez projetado R$85M = Forecast R$113M vs. Budget R$120M → gap R$7M.',
+    formula:'Forecast = Realizado Acum. + Projeção dos Meses Restantes',
+    tags:['projeção','revisão','rolling','FP&A']
+  }
+];
+
+/* ══════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════ */
+const grid  = document.getElementById('grid');
+const info  = document.getElementById('resultsInfo');
+let activeFilter = 'all';
+let searchTerm   = '';
+
+function render() {
+  const term = searchTerm.toLowerCase().trim();
+
+  const filtered = CARDS.filter(c => {
+    const matchCat  = activeFilter === 'all' || c.cat === activeFilter;
+    const matchText = !term ||
+      c.acronym.toLowerCase().includes(term) ||
+      c.name.toLowerCase().includes(term) ||
+      c.summary.toLowerCase().includes(term) ||
+      c.tags.some(t => t.toLowerCase().includes(term));
+    return matchCat && matchText;
+  });
+
+  info.innerHTML = `Exibindo <strong>${filtered.length}</strong> de <strong>${CARDS.length}</strong> siglas`;
+  grid.innerHTML = '';
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty">
+      <div class="empty-icon">🔍</div>
+      <p>Nenhuma sigla encontrada para "<strong>${searchTerm}</strong>".<br>Tente outro termo.</p>
+    </div>`;
+    return;
+  }
+
+  filtered.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.cssText = `--card-color:${c.color}; animation-delay:${i * 45}ms`;
+
+    el.innerHTML = `
+      <div class="card-stripe"></div>
+      <div class="card-head">
+        <div class="card-icon">${c.icon}</div>
+        <div class="card-meta">
+          <div class="card-acronym">${c.acronym}<span class="kpi-dot"></span></div>
+          <div class="card-name">${c.name}</div>
+        </div>
+      </div>
+      <div class="card-summary">${c.summary}</div>
+      <div class="expand-hint">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+        <span class="expand-hint-text">Ver detalhes</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <div class="d-block">
+            <div class="d-label">O que é</div>
+            <div class="d-text">${c.explanation}</div>
+          </div>
+          <div class="d-divider"></div>
+          <div class="d-block">
+            <div class="d-label">Analogia</div>
+            <div class="d-text">${c.analogy}</div>
+          </div>
+          ${c.formula ? `
+          <div class="d-divider"></div>
+          <div class="d-block">
+            <div class="d-label">Fórmula</div>
+            <div class="formula-box">${c.formula}</div>
+          </div>` : ''}
+          <div class="d-divider"></div>
+          <div class="d-block">
+            <div class="d-label">Exemplo</div>
+            <div class="example-box">${c.example}</div>
+          </div>
+          <div class="d-block">
+            <div class="tags">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    el.addEventListener('click', () => el.classList.toggle('open'));
+    grid.appendChild(el);
+  });
+}
+
+/* ── Events ── */
+document.getElementById('search').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  render();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
